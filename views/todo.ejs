@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager Pro</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; display: flex; justify-content: center; padding-top: 50px; }
+        .app-container { width: 420px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        .header { background: #2c3e50; color: white; padding: 20px; text-align: center; font-size: 22px; font-weight: bold; }
+        
+        .input-group { padding: 20px; display: flex; gap: 10px; border-bottom: 1px solid #eee; }
+        input[type="text"] { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; }
+        input:focus { border-color: #3498db; }
+        .add-btn { background: #3498db; color: white; border: none; padding: 0 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+        .task-list { list-style: none; padding: 0; margin: 0; }
+        .task-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #f1f1f1; transition: 0.2s; position: relative; }
+        
+        /* Highlight Feature (Yellow Sidebar) */
+        .important-task { border-left: 6px solid #f1c40f; background: #fffdf0; }
+        
+        .task-content { flex: 1; margin: 0 10px; }
+        .task-text { font-size: 15px; color: #333; }
+        .text-done { text-decoration: line-through; color: #a0a0a0; }
+
+        .btn-action { background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 600; padding: 5px; }
+        .btn-star { font-size: 18px; color: #ccc; }
+        .star-active { color: #f1c40f; }
+        .btn-done { color: #27ae60; }
+        .btn-del { color: #e74c3c; margin-left: 5px; }
+
+        .footer { padding: 15px 20px; background: #fafafa; display: flex; justify-content: space-between; font-size: 13px; color: #666; border-top: 1px solid #eee; }
+        .count-badge { background: #27ae60; color: white; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">Task Manager</div>
+
+    <form class="input-group" action="/add" method="POST">
+        <input type="text" name="taskText" placeholder="Add a new task..." required>
+        <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <ul class="task-list">
+        <% tasks.forEach(task => { %>
+            <li class="task-item <%= task.important ? 'important-task' : '' %>">
+                
+                <form action="/important/<%= task.id %>" method="POST">
+                    <button type="submit" class="btn-action btn-star <%= task.important ? 'star-active' : '' %>">
+                        <%= task.important ? '★' : '☆' %>
+                    </button>
+                </form>
+
+                <div class="task-content">
+                    <span class="task-text <%= task.completed ? 'text-done' : '' %>">
+                        <%= task.text %>
+                    </span>
+                </div>
+
+                <div style="display: flex; align-items: center;">
+                    <form action="/toggle/<%= task.id %>" method="POST">
+                        <button type="submit" class="btn-action btn-done">
+                            <%= task.completed ? 'Undo' : 'Done' %>
+                        </button>
+                    </form>
+
+                    <form action="/delete/<%= task.id %>" method="POST">
+                        <button type="submit" class="btn-action btn-del">✕</button>
+                    </form>
+                </div>
+            </li>
+        <% }) %>
+    </ul>
+
+    <div class="footer">
+        <span>Total: <b><%= total %></b></span>
+        <span>Completed: <span class="count-badge"><%= completedCount %></span></span>
+    </div>
+</div>
+
+</body>
+</html>
